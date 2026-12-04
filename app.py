@@ -137,6 +137,47 @@ st.caption(
 )
 
 
+# The historical benchmark is intentionally outside the current-image tabs.
+# It is descriptive context only, never an estimate for a newly uploaded image.
+if METRICS_FILE.is_file():
+    with METRICS_FILE.open(encoding="utf-8") as benchmark_file:
+        snapshot = json.load(benchmark_file)
+    historical = snapshot["plain_classifier"]
+    st.markdown(
+        f"""
+        <section class="ms-snapshot" aria-label="Original held-out NIH research results">
+          <div class="ms-snapshot-header">
+            <strong>Research snapshot</strong>
+            <small>Original NIH/NLM dataset · Held-out cropped-cell evaluation</small>
+          </div>
+          <div class="ms-snapshot-grid">
+            <div class="ms-snapshot-item">
+              <span>Test sensitivity</span>
+              <b>{historical["sensitivity"]:.2%}</b>
+            </div>
+            <div class="ms-snapshot-item">
+              <span>Test specificity</span>
+              <b>{historical["specificity"]:.2%}</b>
+            </div>
+            <div class="ms-snapshot-item">
+              <span>Test AUROC</span>
+              <b>{historical["auroc"]:.4f}</b>
+            </div>
+            <div class="ms-snapshot-item">
+              <span>Held-out cells</span>
+              <b>{snapshot["n_cell_images"]:,}</b>
+            </div>
+          </div>
+          <p class="ms-snapshot-note">
+            These are historical cell-level research metrics, not expected performance
+            on a new upload or a patient-level diagnosis.
+          </p>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 @st.cache_resource
 def load_model():
     from torchvision import models

@@ -20,18 +20,24 @@
   visibility: hidden !important;
 }
 [data-testid="stAppViewContainer"] > .main { padding-top: 0 !important; }
+/* Make the actual Streamlit page use wide desktop space, not a narrow
+   center strip. This is constrained on ultrawide monitors for readability. */
 section.main > div.block-container,
 [data-testid="stMainBlockContainer"],
 .block-container {
-  max-width: 1240px !important;
-  padding-top: .75rem !important;
-  padding-bottom: 3.5rem !important;
+  max-width: 1580px !important;
+  width: 100% !important;
+  padding: .8rem clamp(20px, 2.8vw, 44px) 3.5rem !important;
 }
 html { scroll-padding-top: 20px; }
+/* Subtle off-center ambient accents make the desktop margins feel designed,
+   without adding fake medical imagery or competing with the workbench. */
 .stApp {
   color: var(--ms-ink);
   background:
-    radial-gradient(circle at 88% 4%, rgba(110, 57, 127, .36), transparent 33%),
+    radial-gradient(ellipse at 2% 38%, rgba(109, 47, 97, .27), transparent 31%),
+    radial-gradient(ellipse at 97% 64%, rgba(62, 65, 136, .24), transparent 34%),
+    radial-gradient(circle at 85% 2%, rgba(110, 57, 127, .38), transparent 32%),
     linear-gradient(150deg, #151020, #120E1D 60%, #1D1429) !important;
 }
 /* Branded hero retains the existing vector logo and custom research artwork. */
@@ -149,6 +155,84 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .ms-outcome--review { border-left-color: #F6B961; background: #352B2E; }
 .ms-outcome--parasitized { border-left-color: #FA7288; background: #38222F; }
 .ms-outcome--uninfected { border-left-color: #67ADB9; background: #213039; }
+
+/* Dataset-specific research snapshot: clearly separate historical evaluation
+   from the model prediction for any uploaded cell. */
+.ms-snapshot {
+  margin: 1.15rem 0 1.6rem;
+  padding: 19px 21px 21px;
+  background: linear-gradient(120deg, rgba(50, 35, 67, .79), rgba(30, 24, 47, .92));
+  border: 1px solid var(--ms-border);
+  border-radius: 19px;
+  box-shadow: 0 9px 25px rgba(4, 2, 12, .14);
+}
+.ms-snapshot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  margin-bottom: 14px;
+}
+.ms-snapshot-header strong {
+  font-size: 14px;
+  letter-spacing: .015em;
+  color: #FFF4FA;
+}
+.ms-snapshot-header small {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ms-muted);
+}
+.ms-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+.ms-snapshot-item {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid rgba(220, 191, 241, .13);
+  padding: 14px 16px;
+  background: rgba(23, 17, 36, .75);
+  min-width: 0;
+}
+.ms-snapshot-item::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 3px;
+  height: 34px;
+  border-radius: 0 4px 4px 0;
+  background: #D977A2;
+}
+.ms-snapshot-item:nth-child(even)::before { background: #9E87D5; }
+.ms-snapshot-item span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #CDBFD7;
+  margin-bottom: 5px;
+}
+.ms-snapshot-item b {
+  display: block;
+  color: #FFFFFF;
+  font-size: clamp(21px, 2.3vw, 30px);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.ms-snapshot-note {
+  margin: 12px 2px 0;
+  font-size: 11px;
+  color: #BFAFCB;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .ms-snapshot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 800px) {
  .ms-guide { min-height: 57px; padding: 9px 11px; gap: 9px; }
  .ms-guide strong { font-size: 12px; }
@@ -160,6 +244,12 @@ h1, h2, h3 { letter-spacing: -.02em; }
    padding-left: .9rem !important;
    padding-right: .9rem !important;
  }
+ .ms-snapshot { padding: 15px 12px 16px; }
+ .ms-snapshot-header { align-items: flex-start; }
+ .ms-snapshot-grid { gap: 8px; }
+ .ms-snapshot-item { padding: 12px 9px 12px 12px; }
+ .ms-snapshot-item b { font-size: 23px; }
+ .ms-snapshot-item span { font-size: 10px; }
  .ms-hero { min-height: 0 !important; padding: 22px 19px 20px !important; border-radius: 15px !important; }
  .ms-logo { width: min(100%, 240px) !important; }
  .ms-description { font-size: 12px !important; }
