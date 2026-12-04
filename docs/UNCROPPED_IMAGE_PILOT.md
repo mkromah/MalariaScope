@@ -21,6 +21,25 @@ This is a note for the next work session, not a completed experiment or a schedu
 - A short **metadata-only, two-dataset audit notebook** has been created: [MalariaScope_Uncropped_Audit.ipynb](../notebooks/MalariaScope_Uncropped_Audit.ipynb). It does not retrain the classifier or automatically download large image archives.
 - The original cropped-cell results remain unchanged. No stronger-reliability claim has been demonstrated.
 
+## Update — 4 December 2026: case-identity overlap audit
+
+The author reconstructed the original 27,558-row cropped-cell split manifest from the official NIH patient mappings and the published `scripts/prepare_data.py` (seed 42). **The reconstructed SHA-256 matched the archived manifest digest** `34d5d19fee11f32eb72693a52d4fcfd15f7cfd73d69a9f2e0836ee979a496e18`.
+
+- Original cropped-cell mapping: **201 patient-ID strings, 200 distinct `C` case identifiers**, 0 case identifiers occurring in more than one of train/validation/test.
+- The two microscopy-specific names for `C47P8`—`C47P8thinOriginalOlympusCX21` and `C47P8thin_Original_Motic`—were **both assigned to train**. Thus the detected shared case did not cross the original train/test boundary.
+- Full-field NIH polygon and point sets: 33 and 160 folders, respectively; 192 distinct `C` identifiers in their union, **all 192 also appearing in the cropped-cell mappings**. The two full-field sets share `C47`. This is strong provenance/overlap evidence, **not** proof that identical cell crops were reused. Do not use full-field NIH images as an independent external test, and exclude/segregate affected original held-out case groups before any fine-tuning experiment.
+- This audit checks **identifier-based leakage** only. It does not prove that different identifiers never represent the same patient, and no fresh whole-smear clinical validation has occurred.
+
+### Uganda frozen-model exploratory positive-only evaluation (user-reported Kaggle outputs)
+
+- `Thin_Uganda.rar`: 1,003 JPEG images, 1,003 YOLO annotation text files, and `Labels-CSV.csv`. Uganda dataset metadata published under CC BY 4.0.
+- CSV has 12,288 annotation rows; **6,492 unique exact rows** after removing 5,796 duplicates. Of the unique rows, 4,989 are labeled `Parasitized cell`. **No `Uninfected cell` annotation class** was present.
+- Frozen v1 MobileNetV3 was tested on **4,986 of 4,989** parasitized-labeled cell regions: 2,919 binary positive predictions and 2,067 binary negative predictions; at the original 0.49 review margin, 1,481 automatic positives, 3,504 manual-review referrals and **1 automatic negative**. The three invalid boxes extended 1–2 px below the image; clipped supplementary evaluation returned three automatic positive predictions. Original 4,986-cell run preserved unchanged.
+- The images have timestamp-like filenames grouped into 10 apparent dates; **actual slide/patient identifiers are not supplied in this archive**. This was an exploratory positive-only test with unverified label fidelity, no reliable specificity estimate, and no slide-independent confidence intervals. Do not describe this as validated external diagnostic performance.
+- The saved Kaggle working directory was subsequently unavailable after a session reset. The author retained the output figures in conversation; the originally exported per-cell CSV should be recovered or regenerated before formal reproducibility claims.
+
+**Priority before the December 5 hackathon deadline:** preserve the completed cropped-cell submission and finish Devpost/video verification. Treat additional fine-tuning and full-field detection as experimental follow-up rather than replacing the frozen deployed checkpoint.
+
 ## Research question
 
 Can the existing cell-image classifier retain useful performance when cells come from realistic, *uncropped thin-smear microscopy fields*, and can a separate cell detector locate candidate cells accurately enough for an end-to-end, uncertainty-aware pipeline?
